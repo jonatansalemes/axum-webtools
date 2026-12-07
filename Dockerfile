@@ -1,4 +1,4 @@
-FROM rust:1.98-alpine AS base
+FROM rust:1.100-alpine AS base
 RUN apk --no-cache add ca-certificates cmake make gcc g++ musl-dev curl-dev zlib-static
 WORKDIR /app
 
@@ -32,7 +32,7 @@ RUN rm -rf ./src target/release/deps/pgsql_migrate*
 COPY ./pgsql-migrate/src ./src
 RUN cargo build --release
 
-FROM alpine:3.24 AS prod-pgsql-migrate-pg18
+FROM alpine:3.25 AS prod-pgsql-migrate-pg18
 RUN apk add --no-cache \
     ca-certificates \
     libpq \
@@ -43,7 +43,7 @@ USER 65534:65534
 ENTRYPOINT ["pgsql-migrate"]
 CMD ["-h"]
 
-FROM alpine:3.24 AS prod-pgsql-migrate-pg17
+FROM alpine:3.25 AS prod-pgsql-migrate-pg17
 RUN apk add --no-cache \
     ca-certificates \
     libpq \
@@ -54,7 +54,7 @@ USER 65534:65534
 ENTRYPOINT ["pgsql-migrate"]
 CMD ["-h"]
 
-FROM alpine:3.24 AS prod-pgsql-migrate-pg16
+FROM alpine:3.25 AS prod-pgsql-migrate-pg16
 RUN apk add --no-cache \
     ca-certificates \
     libpq \
@@ -75,7 +75,7 @@ RUN rm -rf ./src target/release/deps/clickhouse_migrate*
 COPY ./clickhouse-migrate/src ./src
 RUN cargo build --release
 
-FROM alpine:3.24 AS prod-clickhouse-migrate
+FROM alpine:3.25 AS prod-clickhouse-migrate
 RUN apk add --no-cache ca-certificates \
     && rm -rf /var/cache/apk/*
 COPY --from=builder-clickhouse-migrate --chown=65534:65534 /app/target/release/clickhouse-migrate /usr/local/bin/clickhouse-migrate
